@@ -1,0 +1,47 @@
+# GraphQL schema for Book and Author management
+
+type Book {
+  id: ID!
+  title: String!
+  description: String
+  price: Float!
+  pages: Int
+  publishedYear: Int
+  authorId: String!
+  author: Author!
+  inStock: Boolean!
+}
+
+type Author {
+  id: ID!
+  name: String!
+  bio: String
+  books: [Book!]!
+}
+
+type Query {
+  books: [Book!]!
+  book(id: ID!): Book
+  authors: [Author!]!
+  author(id: ID!): Author
+}
+
+input NewBook {
+  title: String!
+  description: String
+  price: Float!
+  pages: Int
+  publishedYear: Int
+  authorId: String!
+  inStock: Boolean!
+}
+
+input NewAuthor {
+  name: String!
+  bio: String
+}
+
+type Mutation {
+  createBook(input: NewBook!): Book!
+  createAuthor(input: NewAuthor!): Author!
+}

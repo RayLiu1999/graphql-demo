@@ -1,68 +1,57 @@
-# GraphQL 圖書館系統範例
+# GraphQL Demo - 書籍管理系統
 
-這是一個使用 Go 語言實作的簡單 GraphQL API 範例，模擬圖書館管理系統。
+這是一個使用 Go 和 gqlgen 建立的 GraphQL 示範專案，提供書籍和作者的管理功能。
 
 ## 功能特色
 
-- 📚 書籍管理 (查詢、創建)
-- 👨‍💼 作者管理 (查詢、創建)
-- 🔍 精確的欄位查詢 (只返回請求的欄位)
-- 🎯 關聯查詢 (書籍的作者、作者的書籍)
-- 🎮 內建 GraphQL Playground
+- 📚 書籍管理（查詢、創建）
+- 👨‍💼 作者管理（查詢、創建）
+- 🔍 支援精確欄位查詢（只返回請求的欄位）
+- 🎮 內建 GraphQL Playground 介面
+- 💾 內存數據庫（包含測試數據）
 
-## 專案結構
+## 技術架構
 
-```
-.
-├── server.go          # 主要的 GraphQL 伺服器實作
-├── go.mod             # Go 模組定義
-└── README.md          # 專案說明文件
-```
+- **語言**: Go
+- **GraphQL 框架**: [gqlgen](https://github.com/99designs/gqlgen)
+- **數據儲存**: 內存數據庫
+- **Web 框架**: 原生 Go HTTP
 
-## 資料模型
+## 快速開始
 
-### 書籍 (Book)
-- `id`: 書籍唯一識別碼
-- `title`: 書名
-- `description`: 書籍描述 (可選)
-- `price`: 價格
-- `pages`: 頁數 (可選)
-- `publishedYear`: 出版年份 (可選)
-- `authorId`: 作者 ID
-- `inStock`: 是否有庫存
-- `author`: 關聯的作者資訊
+### 前置要求
 
-### 作者 (Author)
-- `id`: 作者唯一識別碼
-- `name`: 作者姓名
-- `bio`: 作者簡介 (可選)
-- `books`: 該作者的所有書籍
+- Go 1.19 或更高版本
 
-## 安裝與執行
+### 安裝與執行
 
-### 前置條件
-- Go 1.18 或更高版本
-
-### 執行步驟
-
-1. 克隆或下載專案：
+1. 複製專案
 ```bash
-git clone <your-repo-url>
+git clone <repository-url>
 cd graphql-demo
 ```
 
-2. 執行伺服器：
+2. 安裝依賴
+```bash
+go mod download
+```
+
+3. 執行服務器
 ```bash
 go run server.go
 ```
 
-3. 開啟瀏覽器並訪問：
-   - GraphQL Playground: http://localhost:8080/
-   - GraphQL API 端點: http://localhost:8080/graphql
+4. 開啟瀏覽器並訪問 http://localhost:8080/
 
-## GraphQL 查詢範例
+## 使用方式
+－
+### GraphQL Playground
 
-### 查詢所有書籍 (只返回 ID)
+訪問 http://localhost:8080/ 即可使用內建的 GraphQL Playground 來測試 API。
+
+### 範例查詢
+
+#### 查詢所有書籍（只要 ID）
 ```graphql
 query {
   books {
@@ -71,7 +60,7 @@ query {
 }
 ```
 
-### 查詢所有書籍的完整資訊
+#### 查詢所有書籍（完整資訊）
 ```graphql
 query {
   books {
@@ -91,7 +80,7 @@ query {
 }
 ```
 
-### 查詢特定書籍
+#### 查詢特定書籍
 ```graphql
 query {
   book(id: "1") {
@@ -105,7 +94,7 @@ query {
 }
 ```
 
-### 查詢所有作者及其書籍
+#### 查詢所有作者及其書籍
 ```graphql
 query {
   authors {
@@ -121,16 +110,16 @@ query {
 }
 ```
 
-### 創建新書籍
+#### 創建新書籍
 ```graphql
 mutation {
   createBook(input: {
-    title: "新書名"
-    description: "書籍描述"
+    title: "新書籍"
+    description: "這是一本新書"
     price: 25.99
-    pages: 300
+    pages: 200
     publishedYear: 2023
-    authorID: "1"
+    authorId: "1"
     inStock: true
   }) {
     id
@@ -140,12 +129,12 @@ mutation {
 }
 ```
 
-### 創建新作者
+#### 創建新作者
 ```graphql
 mutation {
   createAuthor(input: {
     name: "新作者"
-    bio: "作者簡介"
+    bio: "這是一位新作者"
   }) {
     id
     name
@@ -154,55 +143,73 @@ mutation {
 }
 ```
 
-## 預設資料
+## 專案結構
 
-伺服器啟動時會自動載入以下範例資料：
+```
+graphql-demo/
+├── README.md              # 專案說明文件
+├── go.mod                 # Go 模組定義
+├── go.sum                 # Go 依賴鎖定
+├── gqlgen.yml            # gqlgen 配置檔案
+├── server.go             # 主服務器檔案
+├── database/
+│   └── database.go       # 數據庫邏輯
+└── graph/
+    ├── generated.go      # gqlgen 生成的檢查檔案
+    ├── resolver.go       # Resolver 定義
+    ├── schema.graphqls   # GraphQL schema 定義
+    ├── schema.resolvers.go # Resolver 實作
+    └── model/
+        └── models_gen.go # gqlgen 生成的模型
+```
+
+## 內建測試數據
+
+系統啟動時會自動載入以下測試數據：
 
 ### 作者
-- 張三 (科幻小說家)
-- 李四 (歷史小說作家)
-- 王五 (兒童文學作家)
+- 張三（科幻小說家）
+- 李四（歷史小說作家）
+- 王五（兒童文學作家）
 
 ### 書籍
-- 星際旅行 (張三著)
-- 三國風雲 (李四著)
-- 小精靈的冒險 (王五著)
-- 未來世界 (張三著)
+- 星際旅行（張三著）
+- 三國風雲（李四著）
+- 小精靈的冒險（王五著）
+- 未來世界（張三著）
 
-## 核心特色
+## 特色功能
 
 ### 精確欄位查詢
-此實作解決了原專案中「查詢 `{ books { id } }` 卻返回全部內容」的問題。現在只會返回查詢中明確指定的欄位。
 
-例如：
-- `{ books { id } }` 只返回書籍的 ID
-- `{ books { id, title } }` 只返回 ID 和標題
-- `{ books { id, title, author { name } } }` 返回書籍的 ID、標題，以及作者的姓名
+GraphQL 的核心優勢之一是能夠只請求需要的欄位。例如：
 
-### 關聯查詢
-支援深度關聯查詢：
-- 從書籍查詢其作者資訊
-- 從作者查詢其所有書籍
-- 可以靈活組合查詢欄位
+- 只要書籍 ID：`query { books { id } }`
+- 只要書籍標題和價格：`query { books { title price } }`
+- 包含作者資訊：`query { books { title author { name } } }`
 
-## 技術實作細節
+### 型別安全
 
-- 使用純 Go 標準庫實作，無外部依賴
-- 簡化的 GraphQL 查詢解析器
-- 內存資料庫儲存
-- RESTful API 設計原則
-- 內建 GraphQL Playground 介面
+使用 gqlgen 自動生成強型別的 Go 程式碼，確保編譯時期的型別安全。
 
-## 常見問題
+### 內建驗證
 
-**Q: 為什麼選擇簡化實作而不使用完整的 GraphQL 函式庫？**
-A: 這個範例專案專注於展示 GraphQL 的核心概念和精確欄位查詢的實作方式，簡化的實作更容易理解和學習。
+gqlgen 自動處理 GraphQL 查詢驗證，確保查詢語法正確且符合 schema 定義。
 
-**Q: 資料是如何儲存的？**
-A: 目前使用內存儲存，伺服器重啟後資料會重置為預設值。生產環境中應該連接到持久化資料庫。
+## 開發說明
 
-**Q: 是否支援複雜的查詢？**
-A: 目前支援基本的查詢、變異和關聯查詢。更複雜的功能如分頁、排序、過濾等可以根據需求擴展。
+### 修改 Schema
+
+1. 編輯 `graph/schema.graphqls`
+2. 執行 `gqlgen generate` 重新生成程式碼
+3. 實作新的 resolver 方法
+
+### 添加新功能
+
+1. 在 schema 中定義新的 type、query 或 mutation
+2. 重新生成程式碼
+3. 在 `graph/schema.resolvers.go` 中實作邏輯
+4. 更新數據庫層（如需要）
 
 ## 授權
 
